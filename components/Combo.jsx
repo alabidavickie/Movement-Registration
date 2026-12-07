@@ -65,7 +65,7 @@ export default function Combo({ id, items, value, onChange, onClose, placeholder
         aria-label={ariaLabel} aria-labelledby={ariaLabelledBy}
         onClick={() => (open ? close() : openIt())}
       >
-        {selected ? renderValue(selected) : placeholder}
+        <span className="combo-val">{selected ? renderValue(selected) : placeholder}</span>
       </button>
       {open && (
         <div className="combo-pop">

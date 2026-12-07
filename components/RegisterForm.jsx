@@ -49,7 +49,6 @@ export default function RegisterForm({ settings, onSuccess }) {
   const extras = Object.keys(OPTIONAL).filter((k) => settings.optional_fields?.[k]);
   const [v, setV] = useState({ full_name: "", email: "", phone: "", phone_country: "NG", country: "", member_type: "", consent: false, website: "", gender: "", age_range: "", heard_from: "", organisation: "" });
   const [touched, setTouched] = useState({});
-  const [submitted, setSubmitted] = useState(false);
   const [serverErr, setServerErr] = useState({});
   const [alert, setAlert] = useState("");
   const [state, setState] = useState("idle"); // idle | loading | success
@@ -79,7 +78,7 @@ export default function RegisterForm({ settings, onSuccess }) {
   const remaining = fields.length - done;
   const pct = Math.round((done / fields.length) * 100);
 
-  const show = (k) => (touched[k] || submitted) && errors[k];
+  const show = (k) => touched[k] && errors[k];
   const cls = (k) => `field ${show(k) ? "bad" : ""} ${!errors[k] && (touched[k] || v[k]) ? "ok" : ""} ${shaking[k] ? "shake" : ""}`;
 
   function shake(keys) {
@@ -104,10 +103,11 @@ export default function RegisterForm({ settings, onSuccess }) {
   async function submit(e) {
     e.preventDefault();
     if (state !== "idle") return;
-    setSubmitted(true);
     const bad = fields.filter((k) => errors[k]);
     if (bad.length) {
-      shake(bad);
+      // Point to the first field that needs attention instead of turning the whole form red.
+      setTouched((t) => ({ ...t, [bad[0]]: true }));
+      shake([bad[0]]);
       document.getElementById(`f-${bad[0]}`)?.focus();
       return;
     }
@@ -127,7 +127,11 @@ export default function RegisterForm({ settings, onSuccess }) {
       const data = await r.json().catch(() => ({}));
       if (!r.ok) {
         setState("idle");
-        if (data.fields) { setServerErr(data.fields); shake(Object.keys(data.fields)); }
+        if (data.fields) {
+          setServerErr(data.fields);
+          setTouched((t) => ({ ...t, ...Object.fromEntries(Object.keys(data.fields).map((k) => [k, true])) }));
+          shake(Object.keys(data.fields));
+        }
         setAlert(data.error || "Something went wrong. Please try again.");
         return;
       }
@@ -194,8 +198,8 @@ export default function RegisterForm({ settings, onSuccess }) {
           <span className="label" id="l-country">Country of residence <span className="req">*</span></span>
           <Combo
             id="f-country" items={countries} value={v.country} ariaLabelledBy="l-country f-country"
-            placeholder="Search and select your country"
-            renderValue={(it) => (<><span className="flag">{it.flag}</span><span>{it.label}</span></>)}
+            placeholder="Select your country"
+            renderValue={(it) => (<><span className="flag">{it.flag}</span><span className="combo-text">{it.label}</span></>)}
             onChange={(it) => { set("country", it.value); if (!phoneEdited.current) set("phone_country", it.value); setTouched((t) => ({ ...t, country: true })); }}
             onClose={() => setTouched((t) => ({ ...t, country: true }))}
           />

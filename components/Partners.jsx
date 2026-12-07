@@ -17,7 +17,8 @@ export default function Partners({ sponsors, eventName }) {
   const track = (dup) =>
     items.map((s, i) => {
       const key = `${dup ? "b" : "a"}-${i}`;
-      const extra = dup ? { "aria-hidden": true, tabIndex: -1 } : {};
+      // Copies that only exist to fill the loop are hidden from keyboard and screen readers.
+      const extra = dup || i >= base.length ? { "aria-hidden": true, tabIndex: -1 } : {};
       if (s.invite) {
         return (
           <a key={key} className="logo-card invite" href={s.href} {...extra}>
