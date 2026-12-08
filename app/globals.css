@@ -397,7 +397,7 @@ main { flex: 1; }
 }
 
 /* Partner pop-up */
-.pdialog { padding: 0; border: 0; background: transparent; color: var(--text); max-width: min(440px, calc(100vw - 32px)); width: 100%; overflow: visible; }
+.pdialog { padding: 0; border: 0; background: transparent; color: var(--text); max-width: min(440px, calc(100vw - 32px)); width: 100%; max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; }
 .pdialog::backdrop { background: rgba(0,0,0,.72); backdrop-filter: blur(8px); }
 .pdialog[open] { animation: pd-in .38s var(--ease-spring); }
 .pdialog[open]::backdrop { animation: pd-fade .25s ease-out; }

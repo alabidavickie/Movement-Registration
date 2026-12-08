@@ -32,7 +32,7 @@ function PartnerDialog({ dialogRef, mail }) {
           <li><b>3</b><span>Tell us about your brand</span></li>
         </ol>
         <a className="btn pd-cta" href={X_URL} target="_blank" rel="noopener" onClick={close}>
-          <XLogo width="18" height="18" /> DM @{PARTNER_X} on X
+          <XLogo width="18" height="18" /> DM us on X
         </a>
         <a className="pd-alt" href={mail}>Prefer email? Write to us</a>
       </div>
