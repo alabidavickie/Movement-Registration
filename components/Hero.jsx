@@ -1,5 +1,6 @@
 "use client";
 import Countdown from "./Countdown";
+import Reveal from "./Reveal";
 
 export function HeroTop({ settings, count, isFull }) {
   const open = settings.registration_open && !isFull;
@@ -38,8 +39,42 @@ export function HeroInfo({ settings }) {
       </dl>
 
       <Countdown startsAt={settings.event_starts_at} />
-
-      {settings.description ? <p className="about enter" style={{ animationDelay: "1.05s" }}>{settings.description}</p> : null}
     </section>
+  );
+}
+
+/** "Heading: short line" per line; a line without a colon is a heading alone. */
+function parsePoints(text) {
+  return String(text || "")
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .map((l) => {
+      const i = l.indexOf(":");
+      return i > 0 ? { title: l.slice(0, i).trim(), text: l.slice(i + 1).trim() } : { title: l, text: "" };
+    });
+}
+
+export function AboutEvent({ settings }) {
+  const body = (settings.description || "").trim();
+  const points = parsePoints(settings.about_points);
+  if (!body && !points.length) return null;
+  const title = (settings.about_title || "").trim() || settings.event_name;
+  return (
+    <Reveal as="section" className="about-event" aria-labelledby="about-title">
+      <p className="kicker">About the event</p>
+      <h2 id="about-title">{title}</h2>
+      {body ? <p className="about">{body}</p> : null}
+      {points.length ? (
+        <ul className="highlights">
+          {points.map((p, i) => (
+            <li key={i}>
+              <strong>{p.title}</strong>
+              {p.text ? <span>{p.text}</span> : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </Reveal>
   );
 }

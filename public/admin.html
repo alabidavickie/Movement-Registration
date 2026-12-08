@@ -69,7 +69,13 @@
           </div>
           <div class="field" style="max-width:340px"><label for="event_starts_at">Exact start date &amp; time (powers the countdown)</label><input class="input" type="datetime-local" id="event_starts_at" name="event_starts_at"><div class="hint">Your computer's time zone is used. Leave empty to hide the countdown.</div></div>
           <div class="field"><label for="venue">Venue</label><input class="input" id="venue" name="venue" placeholder="e.g. Lagos, or Online"></div>
-          <div class="field"><label for="description">Description</label><textarea class="input" id="description" name="description" rows="4"></textarea></div>
+
+          <h3 class="section-title">About section (shown below the form)</h3>
+          <p class="muted" style="margin-top:-6px;font-size:14px">Leave the text and highlights empty to hide this section.</p>
+          <div class="field"><label for="about_title">Heading</label><input class="input" id="about_title" name="about_title" placeholder="Leave empty to use the event name"></div>
+          <div class="field"><label for="description">About text</label><textarea class="input" id="description" name="description" rows="5" placeholder="What the event is, who it's for and why it matters."></textarea></div>
+          <div class="field"><label for="about_points">Highlights</label><textarea class="input" id="about_points" name="about_points" rows="5" placeholder="Talks: Speakers from across the community&#10;Music: Live performances through the evening&#10;Connect: Meet people who share the vision"></textarea>
+            <div class="hint">One per line. Put a colon between the heading and the short line, e.g. Music: Live performances through the evening.</div></div>
 
           <h3 class="section-title">Extra form fields</h3>
           <p class="muted" style="margin-top:-6px;font-size:14px">Turn on any of these to add them to the form. They are required when on.</p>

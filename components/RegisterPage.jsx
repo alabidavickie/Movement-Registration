@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Ambient from "./Ambient";
-import { HeroTop, HeroInfo } from "./Hero";
+import { HeroTop, HeroInfo, AboutEvent } from "./Hero";
 import RegisterForm from "./RegisterForm";
 import Ticket from "./Ticket";
 import Partners from "./Partners";
@@ -76,6 +76,7 @@ export default function RegisterPage({ settings, sponsors }) {
             </section>
             <HeroInfo settings={settings} />
           </div>
+          <AboutEvent settings={settings} />
         </main>
 
         <Partners sponsors={sponsors} eventName={settings.event_name} />
