@@ -49,7 +49,7 @@ export default function Partners({ sponsors, eventName }) {
           {track(true)}
         </div>
       </div>
-      <p className="foot">© {new Date().getFullYear()} {eventName} · <a href="/admin">Admin</a></p>
+      <p className="foot">© {new Date().getFullYear()} {eventName}</p>
     </Reveal>
   );
 }

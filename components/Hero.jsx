@@ -62,13 +62,15 @@ export function AboutEvent({ settings }) {
   const title = (settings.about_title || "").trim() || settings.event_name;
   return (
     <Reveal as="section" className="about-event" aria-labelledby="about-title">
-      <p className="kicker">About the event</p>
-      <h2 id="about-title">{title}</h2>
-      {body ? <p className="about">{body}</p> : null}
+      <div className="about-copy">
+        <p className="kicker">About the event</p>
+        <h2 id="about-title">{title}</h2>
+        {body ? <p className="about">{body}</p> : null}
+      </div>
       {points.length ? (
         <ul className="highlights">
           {points.map((p, i) => (
-            <li key={i}>
+            <li key={i} style={{ "--i": i }}>
               <strong>{p.title}</strong>
               {p.text ? <span>{p.text}</span> : null}
             </li>
