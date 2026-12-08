@@ -159,6 +159,8 @@ $("#export").addEventListener("click", () => {
   };
   const rows = list.map((r) => cols.map(([k]) => {
     if (k === "member_type") return cell(r[k] === "community" ? "Community" : "Guest");
+    // Excel turns +2347012345678 into 2.34701E+12; ="..." keeps it as text. Only for validated +digits values.
+    if (k === "phone" && /^\+\d{6,15}$/.test(r[k] || "")) return `"=""${r[k]}"""`;
     if (k === "created_at") return cell(new Date(r[k]).toLocaleString());
     if (k === "email_sent" || k === "checked_in") return cell(r[k] ? "Yes" : "No");
     return cell(r[k]);
