@@ -111,7 +111,7 @@ main { flex: 1; }
 
 .hero-top { container-type: inline-size; min-width: 0; }
 /* Sized from the column, not the window, so the longest word ("MOVEMENT") always fits. */
-.headline { font-family: var(--display); font-weight: 700; font-size: clamp(34px, 6.6vw, 104px); font-size: clamp(34px, 13.6cqi, 104px); line-height: .92; letter-spacing: -.035em; margin: 26px 0 26px; text-transform: uppercase; }
+.headline { font-family: var(--display); font-weight: 700; font-size: clamp(32px, 6.1vw, 100px); font-size: clamp(32px, 12.6cqi, 100px); line-height: .92; letter-spacing: -.035em; margin: 26px 0 26px; text-transform: uppercase; }
 .headline .row { display: block; overflow: hidden; padding: .04em 0 .06em; margin-bottom: -.04em; }
 .headline .word { display: inline-block; transform: translateY(105%) rotate(4deg); transform-origin: left bottom; animation: word-rise 1s var(--ease-out) forwards; }
 .headline .row:nth-child(1) .word { animation-delay: .15s; }
