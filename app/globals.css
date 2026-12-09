@@ -446,3 +446,4 @@ main { flex: 1; }
   .award::before, .award-star, .award-title { animation: none; }
   .award::before { display: none; }
 }
+@media (max-width: 480px) { .award-name { font-size: 11px; letter-spacing: .1em; gap: 7px; } .award { padding: 14px 16px 16px; } }
