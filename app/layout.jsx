@@ -8,16 +8,16 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://movement-sable.verc
 
 export const metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Register | The Movement",
-  description: "The Movement is a family in the Web3 space focused on knowledge, growth, impact and opportunity. Register to join us live on X Spaces.",
+  title: "The Community Award Night 2026 | The Movement",
+  description: "Potencia Nostra, The Power of Us. Join The Movement, a family in the Web3 space, for The Community Award Night live on X Spaces. Register to save your seat.",
   openGraph: {
-    title: "Join The Movement",
-    description: "Registration is open. Community members and guests are welcome.",
+    title: "The Community Award Night 2026: Potencia Nostra",
+    description: "The Power of Us. Registration is open. Community members and guests are welcome.",
     url: siteUrl,
     siteName: "The Movement",
     type: "website",
   },
-  twitter: { card: "summary_large_image", title: "Join The Movement", description: "Registration is open. Community members and guests are welcome." },
+  twitter: { card: "summary_large_image", title: "The Community Award Night 2026: Potencia Nostra", description: "The Power of Us. Registration is open. Community members and guests are welcome." },
 };
 
 export const viewport = { themeColor: "#000000", width: "device-width", initialScale: 1 };

@@ -423,3 +423,26 @@ main { flex: 1; }
 .pd-alt { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; font-size: 14px; color: var(--muted); }
 .pd-alt:hover { color: var(--green); }
 @media (prefers-reduced-motion: reduce) { .pdialog[open], .pdialog[open]::backdrop, .pd-badge { animation: none; } }
+
+/* Community Award Night */
+.award { position: relative; max-width: 540px; margin: 0 0 26px; padding: 16px 20px 18px; border-radius: 14px; border: 1px solid rgba(0,231,1,.22); border-left: 3px solid var(--green);
+  background: linear-gradient(100deg, rgba(0,231,1,.09), rgba(0,0,0,.55) 55%); backdrop-filter: blur(6px); overflow: hidden;
+  opacity: 0; transform: translateX(-22px); animation: award-in .9s var(--ease-out) .55s forwards; }
+.award::before { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(0,231,1,.14) 50%, transparent 70%); transform: translateX(-100%); animation: award-sweep 6s ease-in-out 1.6s infinite; pointer-events: none; }
+@keyframes award-in { to { opacity: 1; transform: none; } }
+@keyframes award-sweep { 0% { transform: translateX(-100%); } 25%, 100% { transform: translateX(100%); } }
+.award-name { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 12px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: var(--green); }
+.award-star { width: 15px; height: 15px; flex: none; filter: drop-shadow(0 0 6px rgba(0,231,1,.8)); animation: award-twinkle 2.6s ease-in-out infinite; }
+@keyframes award-twinkle { 0%, 100% { transform: scale(1) rotate(0); opacity: 1; } 50% { transform: scale(1.25) rotate(18deg); opacity: .7; } }
+.award-theme { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; row-gap: 2px; margin: 0; }
+.award-label { width: 100%; font-size: 11px; font-weight: 700; letter-spacing: .24em; text-transform: uppercase; color: var(--muted); }
+.award-title { font-family: var(--display); font-style: italic; font-weight: 700; font-size: clamp(26px, 3.4vw, 40px); line-height: 1.05; letter-spacing: -.01em;
+  background: linear-gradient(100deg, #fff 0%, #fff 40%, var(--green-hi) 50%, #fff 60%, #fff 100%); background-size: 250% 100%; background-position: 100% 0;
+  -webkit-background-clip: text; background-clip: text; color: transparent; animation: award-shimmer 5s ease-in-out 1.8s infinite; }
+@keyframes award-shimmer { 0% { background-position: 100% 0; } 35%, 100% { background-position: 0 0; } }
+.award-sub { font-size: 15px; font-weight: 600; color: var(--text); opacity: .75; }
+@media (prefers-reduced-motion: reduce) {
+  .award { opacity: 1; transform: none; animation: none; }
+  .award::before, .award-star, .award-title { animation: none; }
+  .award::before { display: none; }
+}

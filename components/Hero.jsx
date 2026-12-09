@@ -24,7 +24,21 @@ export function HeroTop({ settings, count, isFull }) {
         <span className="row" aria-hidden="true"><span className="word">Movement</span></span>
       </h1>
 
-      <p className="lede enter" style={{ animationDelay: ".6s" }}>{settings.tagline}</p>
+      <div className="award">
+        <p className="award-name">
+          <svg className="award-star" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z" fill="currentColor" />
+          </svg>
+          The Community Award Night 2026
+        </p>
+        <p className="award-theme">
+          <span className="award-label">Theme</span>
+          <span className="award-title" lang="la">Potencia Nostra</span>
+          <span className="award-sub">The Power of Us</span>
+        </p>
+      </div>
+
+      <p className="lede enter" style={{ animationDelay: ".9s" }}>{settings.tagline}</p>
     </section>
   );
 }

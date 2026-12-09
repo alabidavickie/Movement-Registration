@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { getPublicData } from "@/lib/config";
 
-export const alt = "Join The Movement: registration is open";
+export const alt = "The Community Award Night 2026: Potencia Nostra, The Power of Us. Registration is open.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const revalidate = 300;
@@ -24,12 +24,18 @@ export default async function OgImage() {
         <div style={{ display: "flex", flexDirection: "column", padding: "64px 80px", justifyContent: "space-between", width: "100%" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 26, letterSpacing: 6, color: "#00e701", fontWeight: 700 }}>
             <div style={{ width: 16, height: 16, borderRadius: 16, background: "#00e701", display: "flex" }} />
-            REGISTRATION OPEN
+            THE COMMUNITY AWARD NIGHT 2026
           </div>
-          <div style={{ display: "flex", flexDirection: "column", fontSize: 120, fontWeight: 900, lineHeight: 0.95, letterSpacing: -3 }}>
-            <span>JOIN</span>
-            <span style={{ color: "#00e701" }}>THE</span>
-            <span>MOVEMENT</span>
+          <div style={{ display: "flex", flexDirection: "column" }}>
+            <div style={{ display: "flex", flexDirection: "column", fontSize: 104, fontWeight: 900, lineHeight: 0.95, letterSpacing: -3 }}>
+              <span>JOIN</span>
+              <span style={{ color: "#00e701" }}>THE</span>
+              <span>MOVEMENT</span>
+            </div>
+            <div style={{ display: "flex", alignItems: "baseline", gap: 16, marginTop: 14 }}>
+              <span style={{ fontSize: 40, fontStyle: "italic", fontWeight: 700, color: "#3dff3d" }}>Potencia Nostra</span>
+              <span style={{ fontSize: 26, color: "#d6d6d2" }}>The Power of Us</span>
+            </div>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {when ? <div style={{ display: "flex", fontSize: 34, fontWeight: 700, color: "#fff" }}>{when}</div> : null}
