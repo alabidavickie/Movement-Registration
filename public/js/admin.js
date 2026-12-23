@@ -77,6 +77,7 @@ async function loadRegs() {
   sel.value = cur;
   drawStats();
   drawRegs();
+  updateReminderAudience();
 }
 
 function drawStats() {
@@ -190,6 +191,7 @@ async function loadSettings() {
     } else el.value = data[el.name] ?? "";
   }
   sf.querySelectorAll("[data-opt]").forEach((el) => (el.checked = !!data.optional_fields?.[el.dataset.opt]));
+  updateReminderPreview();
 }
 sf.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -283,6 +285,266 @@ $("#sponsorForm").addEventListener("submit", async (e) => {
   toast("Sponsor added. It's now in the footer.");
   loadSponsors();
 });
+
+/* ---------------- Email reminders ---------------- */
+const REM_DEFAULT_SUBJECT = "Reminder: {event}";
+const REM_DEFAULT_MESSAGE = `Hi {name},
+
+This is a friendly reminder about {event}. We look forward to seeing you there.
+
+Please keep your registration ID handy: {code}`;
+const remAudience = $("#rem_audience");
+const remSubject = $("#rem_subject");
+const remMessage = $("#rem_message");
+const remImage = $("#rem_image");
+const selectedPeople = new Set();
+let shownPeople = [];
+let reminderImageUrl = null;
+let reminderImageKey = null;
+let reminderObjectUrl = null;
+
+remSubject.value = localStorage.getItem("movement-reminder-subject") || REM_DEFAULT_SUBJECT;
+remMessage.value = localStorage.getItem("movement-reminder-message") || REM_DEFAULT_MESSAGE;
+
+const remValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || "").trim());
+function reminderRecipients() {
+  const audience = remAudience.value;
+  const seen = new Set();
+  return regs.filter((r) => {
+    const match =
+      audience === "all" ? true :
+      audience === "community" ? r.member_type === "community" :
+      audience === "outsider" ? r.member_type === "outsider" :
+      audience === "checked_in" ? !!r.checked_in :
+      audience === "not_checked_in" ? !r.checked_in :
+      selectedPeople.has(String(r.id));
+    if (!match) return false;
+    const email = String(r.email || "").trim().toLowerCase();
+    if (!remValidEmail(email) || seen.has(email)) return false;
+    seen.add(email);
+    return true;
+  });
+}
+function fillReminderText(text, person = {}) {
+  const values = {
+    name: person.full_name || "there",
+    code: person.reg_code || "MOV-0000",
+    event: current?.event_name || "The Movement",
+    date: current?.event_date || "",
+    time: current?.event_time || "",
+    venue: current?.venue || "",
+  };
+  return String(text || "").replace(/\{(name|code|event|date|time|venue)\}/g, (_, key) => values[key]);
+}
+function updateReminderPreview() {
+  const sample = reminderRecipients()[0] || { full_name: "there", reg_code: "MOV-0000" };
+  $("#rem_preview_event").textContent = current?.event_name || "The Movement";
+  $("#rem_preview_subject").textContent = fillReminderText(remSubject.value, sample);
+  $("#rem_preview_message").innerHTML = fillReminderText(remMessage.value, sample)
+    .split(/\n{2,}/)
+    .map((block) => `<p>${esc(block).replace(/\n/g, "<br>")}</p>`)
+    .join("");
+  const details = [
+    ["Date", current?.event_date],
+    ["Time", current?.event_time],
+    ["Venue", current?.venue],
+    ["Registration ID", sample.reg_code],
+  ].filter(([, value]) => value && !/^to be announced$/i.test(String(value).trim()));
+  $("#rem_preview_details").innerHTML = details
+    .map(([label, value]) => `<div><span>${esc(label)}</span><b>${esc(value)}</b></div>`)
+    .join("");
+  const previewImage = $("#rem_preview_image");
+  if (reminderObjectUrl) {
+    previewImage.src = reminderObjectUrl;
+    previewImage.hidden = false;
+  } else {
+    previewImage.removeAttribute("src");
+    previewImage.hidden = true;
+  }
+}
+function renderReminderPeople() {
+  const q = $("#rem_people_search").value.trim().toLowerCase();
+  const matches = regs.filter((r) => !q || [r.full_name, r.email, r.reg_code].join(" ").toLowerCase().includes(q));
+  shownPeople = matches.slice(0, 200);
+  $("#rem_people").innerHTML = shownPeople.length
+    ? shownPeople.map((r) => `<label class="reminder-person">
+        <input type="checkbox" value="${esc(r.id)}" ${selectedPeople.has(String(r.id)) ? "checked" : ""}>
+        <span><strong>${esc(r.full_name)}</strong><small>${esc(r.email)} · ${r.member_type === "community" ? "Community" : "Guest"}${r.checked_in ? " · Checked in" : ""}</small></span>
+      </label>`).join("") + (matches.length > shownPeople.length ? `<p class="muted" style="padding:12px">Showing the first 200. Search to narrow the list.</p>` : "")
+    : `<p class="muted" style="padding:12px">No registered people match that search.</p>`;
+  $("#rem_selected_count").textContent = `${selectedPeople.size} selected`;
+}
+function updateReminderAudience() {
+  $("#rem_people_box").hidden = remAudience.value !== "selected";
+  if (remAudience.value === "selected") renderReminderPeople();
+  const count = reminderRecipients().length;
+  $("#rem_count").textContent = count === 1
+    ? "1 person will receive this email."
+    : `${count} people will receive this email. Duplicate email addresses are removed.`;
+  updateReminderPreview();
+}
+remAudience.addEventListener("change", updateReminderAudience);
+$("#rem_people_search").addEventListener("input", renderReminderPeople);
+$("#rem_people").addEventListener("change", (e) => {
+  if (e.target.type !== "checkbox") return;
+  if (e.target.checked) selectedPeople.add(String(e.target.value));
+  else selectedPeople.delete(String(e.target.value));
+  updateReminderAudience();
+});
+$("#rem_select_shown").addEventListener("click", () => {
+  shownPeople.forEach((r) => selectedPeople.add(String(r.id)));
+  updateReminderAudience();
+});
+$("#rem_clear_people").addEventListener("click", () => {
+  selectedPeople.clear();
+  updateReminderAudience();
+});
+[remSubject, remMessage].forEach((el) => el.addEventListener("input", () => {
+  localStorage.setItem("movement-reminder-subject", remSubject.value);
+  localStorage.setItem("movement-reminder-message", remMessage.value);
+  updateReminderPreview();
+}));
+$("#rem_reset").addEventListener("click", () => {
+  remSubject.value = REM_DEFAULT_SUBJECT;
+  remMessage.value = REM_DEFAULT_MESSAGE;
+  localStorage.removeItem("movement-reminder-subject");
+  localStorage.removeItem("movement-reminder-message");
+  updateReminderPreview();
+  toast("Message reset");
+});
+
+function clearReminderImage() {
+  remImage.value = "";
+  reminderImageUrl = null;
+  reminderImageKey = null;
+  if (reminderObjectUrl) URL.revokeObjectURL(reminderObjectUrl);
+  reminderObjectUrl = null;
+  $("#rem_image_preview").hidden = true;
+  updateReminderPreview();
+}
+remImage.addEventListener("change", () => {
+  const file = remImage.files[0];
+  if (!file) return clearReminderImage();
+  if (!["image/png", "image/jpeg", "image/webp", "image/gif"].includes(file.type)) {
+    clearReminderImage();
+    return toast("Choose a PNG, JPG, WebP or GIF image", true);
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    clearReminderImage();
+    return toast("Image must be under 5 MB", true);
+  }
+  if (reminderObjectUrl) URL.revokeObjectURL(reminderObjectUrl);
+  reminderObjectUrl = URL.createObjectURL(file);
+  reminderImageUrl = null;
+  reminderImageKey = null;
+  $("#rem_image_img").src = reminderObjectUrl;
+  $("#rem_image_preview").hidden = false;
+  updateReminderPreview();
+});
+$("#rem_remove_image").addEventListener("click", clearReminderImage);
+
+async function uploadReminderImage() {
+  const file = remImage.files[0];
+  if (!file) return null;
+  const key = `${file.name}:${file.size}:${file.lastModified}`;
+  if (reminderImageUrl && reminderImageKey === key) return reminderImageUrl;
+  const ext = (file.name.split(".").pop() || "png").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const path = `email-reminders/${crypto.randomUUID()}.${ext}`;
+  const up = await supabase.storage.from("sponsors").upload(path, file, { contentType: file.type, upsert: false });
+  if (up.error) throw new Error("Image upload failed: " + up.error.message);
+  const { data } = supabase.storage.from("sponsors").getPublicUrl(path);
+  reminderImageUrl = data.publicUrl;
+  reminderImageKey = key;
+  return reminderImageUrl;
+}
+
+function showReminderResult(message, ok = true) {
+  const box = $("#rem_result");
+  box.innerHTML = message;
+  box.className = `alert show ${ok ? "ok" : "error"}`;
+}
+function setReminderSending(on, testOnly = false) {
+  ["#rem_send", "#rem_test", "#rem_reset"].forEach((s) => { $(s).disabled = on; });
+  $(testOnly ? "#rem_test" : "#rem_send").classList.toggle("loading", on);
+  $("#rem_progress").hidden = !on;
+  if (!on) $("#rem_progress_bar").style.width = "0";
+}
+async function postReminder({ recipientIds, testOnly, imageUrl }) {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) throw new Error("Your admin session has expired. Please log in again.");
+  const response = await fetch("/api/admin/send-reminder", {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: `Bearer ${session.access_token}` },
+    body: JSON.stringify({
+      subject: remSubject.value.trim(),
+      message: remMessage.value.trim(),
+      imageUrl,
+      recipientIds,
+      testOnly,
+    }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok && !data.sent && !data.failed) throw new Error(data.error || "The reminder could not be sent.");
+  return data;
+}
+async function sendReminder(testOnly) {
+  const subject = remSubject.value.trim();
+  const message = remMessage.value.trim();
+  if (subject.length < 3) return toast("Add a subject", true);
+  if (!message) return toast("Add a message", true);
+  const recipients = testOnly ? [] : reminderRecipients();
+  if (!testOnly && !recipients.length) return toast("Choose at least one registered person", true);
+  if (!testOnly && !confirm(`Send this reminder to ${recipients.length} ${recipients.length === 1 ? "person" : "people"}?\n\nSubject: ${subject}`)) return;
+
+  setReminderSending(true, testOnly);
+  showReminderResult(testOnly ? "Sending your test email…" : "Preparing your reminder…");
+  try {
+    const imageUrl = await uploadReminderImage();
+    const chunks = testOnly
+      ? [[]]
+      : Array.from({ length: Math.ceil(recipients.length / 50) }, (_, i) => recipients.slice(i * 50, i * 50 + 50).map((r) => r.id));
+    let sent = 0, failed = 0;
+    const failures = [];
+    for (let i = 0; i < chunks.length; i++) {
+      if (!testOnly) {
+        const done = Math.min(recipients.length, i * 50);
+        $("#rem_progress_bar").style.width = `${Math.round((done / recipients.length) * 100)}%`;
+        showReminderResult(`Sending… ${done} of ${recipients.length} done. Keep this page open.`);
+      }
+      const data = await postReminder({ recipientIds: chunks[i], testOnly, imageUrl });
+      sent += data.sent || 0;
+      failed += data.failed || 0;
+      failures.push(...(data.failures || []));
+    }
+    $("#rem_progress_bar").style.width = "100%";
+    if (testOnly && sent) {
+      showReminderResult("Test email sent to your admin email. Check your inbox, then send the reminder when you are happy with it.");
+      toast("Test email sent");
+    } else if (sent && !failed) {
+      showReminderResult(`Reminder sent to ${sent} ${sent === 1 ? "person" : "people"}.`);
+      toast("Reminder sent");
+    } else {
+      const failedList = failures.slice(0, 10).map((f) => `${esc(f.email)} (${esc(f.error)})`).join("<br>");
+      showReminderResult(
+        `Sent to ${sent}. ${failed} could not be sent.${failedList ? `<br><br>${failedList}` : ""}${failures.length > 10 ? `<br>And ${failures.length - 10} more.` : ""}`,
+        false
+      );
+      toast("Reminder partly sent", true);
+    }
+  } catch (error) {
+    showReminderResult(esc(error.message || "The reminder could not be sent."), false);
+    toast("Reminder not sent", true);
+  } finally {
+    setReminderSending(false, testOnly);
+  }
+}
+$("#reminderForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  sendReminder(false);
+});
+$("#rem_test").addEventListener("click", () => sendReminder(true));
+updateReminderAudience();
+
 
 /* ---------------- Account ---------------- */
 $("#pwForm").addEventListener("submit", async (e) => {

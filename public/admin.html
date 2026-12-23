@@ -33,6 +33,7 @@
     <section class="admin-wrap" id="appView" hidden>
       <div class="tabs" role="tablist">
         <button class="tab" role="tab" aria-selected="true" data-tab="regs">Registrations</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="reminders">Email reminders</button>
         <button class="tab" role="tab" aria-selected="false" data-tab="event">Event &amp; form</button>
         <button class="tab" role="tab" aria-selected="false" data-tab="sponsors">Sponsors</button>
         <button class="tab" role="tab" aria-selected="false" data-tab="account">Account</button>
@@ -51,6 +52,88 @@
         </div>
         <p class="muted" id="count" style="font-size:13px;margin:0 0 10px"></p>
         <div class="table-wrap"><table><thead id="thead"></thead><tbody id="rows"></tbody></table></div>
+      </div>
+
+      <!-- Email reminders -->
+      <div class="panel" id="tab-reminders" hidden>
+        <div class="reminder-layout">
+          <form id="reminderForm" class="card">
+            <h3 class="section-title">Send an email reminder</h3>
+            <p class="muted" style="margin-top:-6px;font-size:14px">Write the message, choose who receives it, then send. Each person gets their own email, so addresses are never shared.</p>
+
+            <div class="field">
+              <label for="rem_audience">Send to</label>
+              <select class="select" id="rem_audience">
+                <option value="all">All registered people</option>
+                <option value="community">Community members</option>
+                <option value="outsider">Guests</option>
+                <option value="checked_in">Checked in</option>
+                <option value="not_checked_in">Not checked in</option>
+                <option value="selected">Choose people</option>
+              </select>
+              <div class="hint" id="rem_count" aria-live="polite">Loading registered people…</div>
+            </div>
+
+            <div class="field" id="rem_people_box" hidden>
+              <label for="rem_people_search">Choose people</label>
+              <input class="input" id="rem_people_search" type="search" placeholder="Search name or email…">
+              <div class="reminder-people-actions">
+                <button class="btn ghost small" type="button" id="rem_select_shown">Select shown</button>
+                <button class="btn ghost small" type="button" id="rem_clear_people">Clear</button>
+                <span class="muted" id="rem_selected_count"></span>
+              </div>
+              <div class="reminder-people" id="rem_people"></div>
+            </div>
+
+            <div class="field">
+              <label for="rem_subject">Subject</label>
+              <input class="input" id="rem_subject" maxlength="180" required>
+            </div>
+
+            <div class="field">
+              <label for="rem_message">Message</label>
+              <textarea class="input" id="rem_message" rows="11" maxlength="10000" required></textarea>
+              <div class="hint">You can use: {name} {code} {event} {date} {time} {venue}. The event details and registration ID are also shown under your message.</div>
+            </div>
+
+            <div class="field">
+              <label for="rem_image">Image for the message <span class="muted">(optional)</span></label>
+              <input class="input" id="rem_image" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+              <div class="hint">PNG, JPG, WebP or GIF, up to 5 MB. Leave empty to send without an image.</div>
+              <div class="reminder-image-preview" id="rem_image_preview" hidden>
+                <img id="rem_image_img" alt="Reminder image preview">
+                <button class="btn ghost small" type="button" id="rem_remove_image">Remove image</button>
+              </div>
+            </div>
+
+            <div class="alert" id="rem_result" role="status" aria-live="polite"></div>
+            <div class="reminder-progress" id="rem_progress" hidden><div id="rem_progress_bar"></div></div>
+
+            <div class="reminder-actions">
+              <button class="btn ghost" type="button" id="rem_test"><span class="spinner"></span><span>Send test to me</span></button>
+              <button class="btn" type="submit" id="rem_send"><span class="spinner"></span><span>Send reminder</span></button>
+              <button class="btn ghost" type="button" id="rem_reset">Reset message</button>
+            </div>
+            <p class="hint">Send a test to yourself first to check the wording and image.</p>
+          </form>
+
+          <aside class="card reminder-preview-card" aria-label="Email preview">
+            <h3 class="section-title">Preview</h3>
+            <p class="muted" style="margin-top:-6px;font-size:14px">This is how one person's email will look.</p>
+            <div class="email-preview">
+              <div class="email-preview-head">
+                <div class="email-preview-kicker">Event reminder</div>
+                <div class="email-preview-event" id="rem_preview_event">The Movement</div>
+              </div>
+              <img id="rem_preview_image" alt="" hidden>
+              <div class="email-preview-body">
+                <strong id="rem_preview_subject"></strong>
+                <div id="rem_preview_message"></div>
+                <div class="email-preview-details" id="rem_preview_details"></div>
+              </div>
+            </div>
+          </aside>
+        </div>
       </div>
 
       <!-- Event settings -->
