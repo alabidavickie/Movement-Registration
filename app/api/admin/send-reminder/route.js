@@ -172,5 +172,5 @@ export async function POST(request) {
     });
   }
 
-  return json({ sent, failed: failures.length, failures }, sent ? 200 : 502);
+  return json({ sent, failed: failures.length, failures, sentTo: testOnly ? user.email : undefined }, sent ? 200 : 502);
 }

@@ -545,7 +545,7 @@ async function sendReminder(testOnly) {
     const chunks = testOnly
       ? [[]]
       : Array.from({ length: Math.ceil(recipients.length / 50) }, (_, i) => recipients.slice(i * 50, i * 50 + 50).map((r) => r.id));
-    let sent = 0, failed = 0;
+    let sent = 0, failed = 0, sentTo = "";
     const failures = [];
     for (let i = 0; i < chunks.length; i++) {
       if (!testOnly) {
@@ -557,10 +557,11 @@ async function sendReminder(testOnly) {
       sent += data.sent || 0;
       failed += data.failed || 0;
       failures.push(...(data.failures || []));
+      if (data.sentTo) sentTo = data.sentTo;
     }
     $("#rem_progress_bar").style.width = "100%";
     if (testOnly && sent) {
-      showReminderResult("Test email sent to your admin email. Check your inbox, then send the reminder when you are happy with it.");
+      showReminderResult(`Test email sent to ${esc(sentTo || "your admin email")}. Check that inbox and spam, then send the reminder when you are happy with it.`);
       toast("Test email sent");
     } else if (sent && !failed) {
       showReminderResult(`Reminder sent to ${sent} ${sent === 1 ? "person" : "people"}.`);
