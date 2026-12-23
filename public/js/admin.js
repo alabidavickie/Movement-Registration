@@ -11,6 +11,9 @@ const toast = (msg, bad = false) => {
 };
 
 /* ---------------- Auth ---------------- */
+const isPasswordRecovery =
+  new URLSearchParams(location.hash.slice(1)).get("type") === "recovery" ||
+  new URLSearchParams(location.search).get("type") === "recovery";
 async function boot() {
   const { data: { session } } = await supabase.auth.getSession();
   if (!session) return showLogin();
@@ -26,14 +29,20 @@ async function boot() {
   loadRegs();
   loadSettings();
   loadSponsors();
+  if (isPasswordRecovery) {
+    document.querySelector('[data-tab="account"]')?.click();
+    $("#recoveryNote")?.classList.add("show");
+    $("#np")?.focus();
+    toast("Set your new password");
+  }
 }
-function showLogin(msg) {
+function showLogin(msg, ok = false) {
   $("#appView").hidden = true;
   $("#logout").hidden = true;
   $("#loginView").hidden = false;
   const e = $("#loginErr");
   e.textContent = msg || "";
-  e.classList.toggle("show", !!msg);
+  e.className = `alert ${ok ? "ok" : "error"}${msg ? " show" : ""}`;
 }
 $("#loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -45,6 +54,24 @@ $("#loginForm").addEventListener("submit", async (e) => {
   boot();
 });
 $("#logout").addEventListener("click", async () => { await supabase.auth.signOut(); showLogin(); });
+$("#forgotPw").addEventListener("click", async (e) => {
+  const email = $("#le").value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    showLogin("Enter your admin email first, then tap Forgot password.");
+    $("#le").focus();
+    return;
+  }
+  const btn = e.currentTarget;
+  btn.classList.add("loading");
+  btn.disabled = true;
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${location.origin}/admin`,
+  });
+  btn.classList.remove("loading");
+  btn.disabled = false;
+  if (error) return showLogin("The reset email could not be sent. Wait a minute and try again.");
+  showLogin(`If ${email} is an admin email, a password reset link has been sent. Open it, then set your new password. Check spam too.`, true);
+});
 
 /* ---------------- Tabs ---------------- */
 document.querySelectorAll(".tab").forEach((t) =>

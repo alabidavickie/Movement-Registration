@@ -27,6 +27,8 @@
         <div class="field"><label for="le">Email</label><input class="input" id="le" type="email" autocomplete="username" required></div>
         <div class="field"><label for="lp">Password</label><input class="input" id="lp" type="password" autocomplete="current-password" required></div>
         <button class="btn block" type="submit"><span class="spinner"></span><span>Log in</span></button>
+        <button class="btn ghost block" type="button" id="forgotPw" style="margin-top:10px"><span class="spinner"></span><span>Forgot password?</span></button>
+        <p class="hint" style="text-align:center">Enter your admin email above, then tap Forgot password. A reset link will be sent to that email.</p>
       </form>
     </section>
 
@@ -210,6 +212,7 @@
         <form id="pwForm" class="card" style="max-width:480px">
           <h3 class="section-title">Change password</h3>
           <p class="muted" id="whoami" style="font-size:14px"></p>
+          <div class="alert ok" id="recoveryNote" role="status">You opened a password reset link. Set your new password below.</div>
           <div class="field"><label for="np">New password (at least 8 characters)</label><input class="input" id="np" type="password" minlength="8" autocomplete="new-password" required></div>
           <div class="field"><label for="np2">Repeat new password</label><input class="input" id="np2" type="password" minlength="8" autocomplete="new-password" required></div>
           <button class="btn" type="submit">Update password</button>
