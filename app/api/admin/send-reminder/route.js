@@ -108,7 +108,11 @@ export async function POST(request) {
   const { data: isAdmin, error: adminError } = await supabase.rpc("is_admin");
   if (adminError || !isAdmin) return json({ error: "This account is not an admin." }, 403);
 
-  const apiKey = process.env.BREVO_API_KEY;
+  const apiKey = (process.env.BREVO_API_KEY || "")
+    .trim()
+    .replace(/^BREVO_API_KEY\s*=\s*/i, "")
+    .replace(/^["']|["']$/g, "")
+    .trim();
   if (!apiKey) {
     return json(
       {
