@@ -15,7 +15,7 @@ Next.js app for event registration, with a sponsor marquee and an admin dashboar
 ## Email reminders
 In `/admin`, open **Email reminders**. An admin can:
 
-- edit the subject and message, using `{name}`, `{code}`, `{event}`, `{date}`, `{time}` and `{venue}`
+- edit the subject and message, using `{first_name}` (filled in automatically for each person), `{name}`, `{code}`, `{event}`, `{date}`, `{time}` and `{venue}`
 - add an optional image to the message
 - send to all registered people, community members, guests, checked-in people, people not checked in, or chosen people
 - send a test email to the signed-in admin first

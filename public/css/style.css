@@ -273,6 +273,7 @@ tbody tr:hover { background: #0a0a0a; }
 .reminder-image-preview { margin-top: 12px; display: grid; gap: 10px; justify-items: start; }
 .reminder-image-preview[hidden] { display: none; }
 .reminder-image-preview img { width: min(100%, 420px); max-height: 260px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
+.reminder-insert { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-top: 10px; font-size: 13px; }
 .reminder-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .reminder-progress { height: 8px; background: #1c1c1c; border-radius: 99px; overflow: hidden; margin: 14px 0; }
 .reminder-progress[hidden] { display: none; }

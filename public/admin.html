@@ -93,7 +93,17 @@
             <div class="field">
               <label for="rem_message">Message</label>
               <textarea class="input" id="rem_message" rows="11" maxlength="10000" required></textarea>
-              <div class="hint">You can use: {name} {code} {event} {date} {time} {venue}. The event details and registration ID are also shown under your message.</div>
+              <div class="hint">Write the message once. <strong>{first_name}</strong> is filled in automatically for each person, so “Hi {first_name}” becomes “Hi Ada” for Ada and “Hi Tunde” for Tunde. You never type their names one by one.</div>
+              <div class="reminder-insert" aria-label="Insert into message">
+                <span class="muted">Insert:</span>
+                <button class="btn ghost small" type="button" data-insert="{first_name}">First name</button>
+                <button class="btn ghost small" type="button" data-insert="{name}">Full name</button>
+                <button class="btn ghost small" type="button" data-insert="{code}">Registration ID</button>
+                <button class="btn ghost small" type="button" data-insert="{event}">Event</button>
+                <button class="btn ghost small" type="button" data-insert="{date}">Date</button>
+                <button class="btn ghost small" type="button" data-insert="{time}">Time</button>
+                <button class="btn ghost small" type="button" data-insert="{venue}">Venue</button>
+              </div>
             </div>
 
             <div class="field">
@@ -119,7 +129,7 @@
 
           <aside class="card reminder-preview-card" aria-label="Email preview">
             <h3 class="section-title">Preview</h3>
-            <p class="muted" style="margin-top:-6px;font-size:14px">This is how one person's email will look.</p>
+            <p class="muted" id="rem_preview_for" style="margin-top:-6px;font-size:14px">Every person automatically gets their own first name.</p>
             <div class="email-preview">
               <div class="email-preview-head">
                 <div class="email-preview-kicker">Event reminder</div>

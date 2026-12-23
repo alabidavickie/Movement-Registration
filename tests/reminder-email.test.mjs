@@ -22,8 +22,8 @@ test("audience selection removes duplicates and bad emails", () => {
 
 test("placeholders use the person and event settings", () => {
   const text = fillPlaceholders(
-    "Hi {name}, {event} is {date} at {venue}. Code {code}",
-    regs[0],
+    "Hi {first_name}, {event} is {date} at {venue}. Code {code}",
+    { ...regs[0], full_name: "Ada Lovelace" },
     { event_name: "Award Night", event_date: "20 Dec", venue: "Lagos" }
   );
   assert.equal(text, "Hi Ada, Award Night is 20 Dec at Lagos. Code MOV-1");
@@ -32,7 +32,7 @@ test("placeholders use the person and event settings", () => {
 test("email HTML escapes the message and image is optional", () => {
   const settings = { event_name: "Award <Night>", event_date: "20 Dec", event_time: "6 PM", venue: "Lagos" };
   const withoutImage = buildReminderHtml({
-    message: "Hi {name}\n\n<script>alert(1)</script>",
+    message: "Hi {first_name}\n\n<script>alert(1)</script>",
     imageUrl: null,
     person: regs[0],
     settings,

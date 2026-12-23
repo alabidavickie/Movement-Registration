@@ -288,7 +288,7 @@ $("#sponsorForm").addEventListener("submit", async (e) => {
 
 /* ---------------- Email reminders ---------------- */
 const REM_DEFAULT_SUBJECT = "Reminder: {event}";
-const REM_DEFAULT_MESSAGE = `Hi {name},
+const REM_DEFAULT_MESSAGE = `Hi {first_name},
 
 This is a friendly reminder about {event}. We look forward to seeing you there.
 
@@ -305,6 +305,7 @@ let reminderObjectUrl = null;
 
 remSubject.value = localStorage.getItem("movement-reminder-subject") || REM_DEFAULT_SUBJECT;
 remMessage.value = localStorage.getItem("movement-reminder-message") || REM_DEFAULT_MESSAGE;
+if (remMessage.value.startsWith("Hi {name},")) remMessage.value = remMessage.value.replace("Hi {name},", "Hi {first_name},");
 
 const remValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || "").trim());
 function reminderRecipients() {
@@ -326,19 +327,25 @@ function reminderRecipients() {
   });
 }
 function fillReminderText(text, person = {}) {
+  const fullName = String(person.full_name || "").trim();
   const values = {
-    name: person.full_name || "there",
+    first_name: fullName.split(/\s+/)[0] || "there",
+    name: fullName || "there",
     code: person.reg_code || "MOV-0000",
     event: current?.event_name || "The Movement",
     date: current?.event_date || "",
     time: current?.event_time || "",
     venue: current?.venue || "",
   };
-  return String(text || "").replace(/\{(name|code|event|date|time|venue)\}/g, (_, key) => values[key]);
+  return String(text || "").replace(/\{(first_name|name|code|event|date|time|venue)\}/g, (_, key) => values[key]);
 }
 function updateReminderPreview() {
   const sample = reminderRecipients()[0] || { full_name: "there", reg_code: "MOV-0000" };
   $("#rem_preview_event").textContent = current?.event_name || "The Movement";
+  const previewFor = $("#rem_preview_for");
+  if (previewFor) previewFor.textContent = sample.full_name && sample.full_name !== "there"
+    ? `Previewing for ${sample.full_name}. Every person automatically gets their own first name.`
+    : "Every person automatically gets their own first name.";
   $("#rem_preview_subject").textContent = fillReminderText(remSubject.value, sample);
   $("#rem_preview_message").innerHTML = fillReminderText(remMessage.value, sample)
     .split(/\n{2,}/)
@@ -403,6 +410,14 @@ $("#rem_clear_people").addEventListener("click", () => {
   localStorage.setItem("movement-reminder-subject", remSubject.value);
   localStorage.setItem("movement-reminder-message", remMessage.value);
   updateReminderPreview();
+}));
+document.querySelectorAll("[data-insert]").forEach((btn) => btn.addEventListener("click", () => {
+  const token = btn.dataset.insert;
+  const start = remMessage.selectionStart ?? remMessage.value.length;
+  const end = remMessage.selectionEnd ?? remMessage.value.length;
+  remMessage.setRangeText(token, start, end, "end");
+  remMessage.focus();
+  remMessage.dispatchEvent(new Event("input", { bubbles: true }));
 }));
 $("#rem_reset").addEventListener("click", () => {
   remSubject.value = REM_DEFAULT_SUBJECT;
